@@ -373,7 +373,3 @@ jobs:
             else
               docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d --build
             fi
-            echo "=== Reverse proxy probe ==="
-            ls -la /etc/nginx/sites-enabled/ 2>/dev/null || true
-            command -v certbot || true
-            if sudo -n true 2>/dev/null; then echo "SUDO_NOPASSWD=yes"; else echo "SUDO_NOPASSWD=no"; fi
