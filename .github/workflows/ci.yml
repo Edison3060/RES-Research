@@ -23,7 +23,7 @@
 #  - push runs only on main; branches are validated through their pull request,
 #    so a PR push no longer runs the whole pipeline twice (push + pull_request).
 #  - Documentation/planning/Markdown-only changes do not start CI; the executed
-#    docs/junior-execution/fixtures are still watched.
+#    scripts/fixtures are still watched.
 #  - CD is skipped when a main commit only touches workflows/docs/planning/Markdown,
 #    so the production VPS is not rebuilt for non-application changes.
 #
@@ -37,14 +37,14 @@ on:
     paths:
       - '**'
       - '!docs/**'
-      - 'docs/junior-execution/fixtures/**'
+      - 'scripts/fixtures/**'
       - '!planning/**'
       - '!**/*.md'
   pull_request:
     paths:
       - '**'
       - '!docs/**'
-      - 'docs/junior-execution/fixtures/**'
+      - 'scripts/fixtures/**'
       - '!planning/**'
       - '!**/*.md'
   workflow_dispatch:
@@ -306,7 +306,7 @@ jobs:
       - name: Start isolated development stack and verify liveness and persistence
         run: bash scripts/ci-compose-smoke.sh
       - name: Verify isolated HTTPS health, source parity and denial
-        run: python3 docs/junior-execution/fixtures/session22_parity.py
+        run: python3 scripts/fixtures/session22_parity.py
       - name: Verify paired PostgreSQL and attachment recovery
         run: bash scripts/ci-recovery-drill.sh
       - name: Clean up isolated CI-only volumes and containers

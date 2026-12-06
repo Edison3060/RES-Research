@@ -123,7 +123,7 @@ manifest "$restored_db" > "$scratch/after-denial.json"
 cmp "$scratch/restored.json" "$scratch/after-denial.json"
 printf 'Missing-media denial left restored database records unchanged.\n'
 
-bash docs/junior-execution/fixtures/session22_rollback.sh "$scratch" "$restored_db" "$log" "$attachment"
+bash scripts/fixtures/session22_rollback.sh "$scratch" "$restored_db" "$log" "$attachment"
 manifest "$restored_db" > "$scratch/after-rollback.json"
 cmp "$scratch/restored.json" "$scratch/after-rollback.json"
 

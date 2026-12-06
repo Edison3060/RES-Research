@@ -52,4 +52,4 @@ fi
 "$pg/pg_ctl" -D "$work/pgdata" -l "$work/postgres.log" -o "-h 127.0.0.1 -p $port -c unix_socket_directories=" start
 running=true
 java -cp "$work/classes:$classpath" LegacyHandoffVerification "$port" \
-    "$root/docs/junior-execution/fixtures/session-23" "${migrations[@]}"
+    "$root/scripts/fixtures/session-23" "${migrations[@]}"
