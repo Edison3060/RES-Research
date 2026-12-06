@@ -19,7 +19,7 @@ export default function Register() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    localStorage.setItem("plogit-theme", dark ? "dark" : "light");
+    localStorage.setItem("research-theme", dark ? "dark" : "light");
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
@@ -61,7 +61,7 @@ export default function Register() {
           </div>
           <h1 className="text-2xl font-bold text-text-strong">Create account</h1>
           <p className="text-text-muted text-sm mt-1">
-            Register for a PLogIt workspace
+            Register for a Research workspace
           </p>
         </div>
 

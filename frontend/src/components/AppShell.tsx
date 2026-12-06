@@ -16,7 +16,7 @@ function pageTitle(pathname: string): string {
   if (pathname.includes("/logs/")) return "Log Detail";
   if (pathname.includes("/logs")) return "Activity Logs";
   if (pathname.includes("/engagements/")) return "Engagement";
-  return "PLogIt";
+  return "Research";
 }
 
 export default function AppShell({ children }: AppShellProps) {
@@ -114,7 +114,7 @@ export default function AppShell({ children }: AppShellProps) {
         >
           <i className="fa-solid fa-shield-halved text-primary text-xl"></i>
           <div className="text-left">
-            <div className="font-semibold text-lg leading-none">PLogIt</div>
+            <div className="font-semibold text-lg leading-none">Research</div>
             <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
               Pentest Logging
             </div>

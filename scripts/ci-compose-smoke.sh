@@ -14,13 +14,13 @@ for service, target in (("db", "/var/lib/postgresql/data"), ("backend", "/data/a
 docker compose --profile app up --detach --build --wait --wait-timeout 240
 docker compose --profile app ps
 
-for service in plogit-db plogit-backend plogit-frontend; do
+for service in research-db research-backend research-frontend; do
     status="$(docker inspect -f '{{.State.Health.Status}}' "$service")"
     test "$status" = healthy
 done
 
 health="$(curl -fsS --max-time 10 --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/api/health)"
-python3 -c 'import json,sys; result=json.loads(sys.argv[1]); assert result["status"] == "UP" and result["app"] == "plogit"' "$health"
+python3 -c 'import json,sys; result=json.loads(sys.argv[1]); assert result["status"] == "UP" and result["app"] == "research"' "$health"
 curl -fsS --max-time 10 --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:5173/ | grep -Fq '<div id="root"></div>'
 
 bash scripts/ci-auth-smoke.sh
@@ -31,7 +31,7 @@ docker compose stop db
 docker compose up --detach --wait --wait-timeout 90 db
 persisted="$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT count(*) FROM ci_persistence_probe WHERE id=1')"
 test "$persisted" = 1
-test "$(docker inspect -f '{{.State.Health.Status}}' plogit-db)" = healthy
+test "$(docker inspect -f '{{.State.Health.Status}}' research-db)" = healthy
 curl -fsS --max-time 10 --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/api/health | grep -Fq '"UP"'
 printf 'Compose PostgreSQL, backend/frontend health, API, SPA and volume-restart smoke passed.\n'
 
@@ -49,7 +49,7 @@ test -n "$backend_image"
 set +e
 timeout 110 docker run --rm --network none \
     -e SPRING_PROFILES_ACTIVE=prod \
-    -e SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:5432/plogit \
+    -e SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:5432/research \
     -e SPRING_DATASOURCE_USERNAME="$POSTGRES_USER" \
     -e SPRING_DATASOURCE_PASSWORD="$POSTGRES_PASSWORD" \
     "$backend_image" >"$offline_log" 2>&1

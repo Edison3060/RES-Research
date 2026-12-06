@@ -19,7 +19,7 @@ def output(*args):
 
 def images():
     return tuple(
-        output("docker", "inspect", "--format", "{{.Image}}", f"plogit-{service}")
+        output("docker", "inspect", "--format", "{{.Image}}", f"research-{service}")
         for service in ("backend", "frontend")
     )
 
@@ -32,7 +32,7 @@ class LoopbackGateway(BaseHTTPRequestHandler):
                 return
             self.send_response(200)
             self.end_headers()
-            self.wfile.write(b'{"app":"plogit","status":"UP","timestamp":"2000-01-01T00:00:00Z"}')
+            self.wfile.write(b'{"app":"research","status":"UP","timestamp":"2000-01-01T00:00:00Z"}')
             return
         headers = {
             name: self.headers[name] for name in ("Cookie", "Content-Type", "X-XSRF-TOKEN")
@@ -68,7 +68,7 @@ def verify_health(request, target, checkout, expected_images, running_images):
     except HTTPError as error:
         error.close()
         raise ValueError(f"health HTTP {error.code}") from None
-    if (health["app"], health["status"]) != ("plogit", "UP"):
+    if (health["app"], health["status"]) != ("research", "UP"):
         raise ValueError("health is not UP")
     timestamp = datetime.fromisoformat(health["timestamp"])
     if abs(datetime.now(timezone.utc) - timestamp) > timedelta(seconds=60):
@@ -90,11 +90,11 @@ def main():
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("Requires the disposable GitHub Actions Compose stack")
     project = os.environ["COMPOSE_PROJECT_NAME"]
-    assert project.startswith("plogit-ci-")
+    assert project.startswith("research-ci-")
     for service in ("backend", "frontend"):
         assert output("docker", "inspect", "--format",
                       '{{index .Config.Labels "com.docker.compose.project"}}',
-                      f"plogit-{service}") == project
+                      f"research-{service}") == project
     target = os.environ["GITHUB_SHA"]
     checkout = output("git", "rev-parse", "HEAD")
     expected_images = tuple(

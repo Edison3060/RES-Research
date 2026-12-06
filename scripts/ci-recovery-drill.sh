@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "${GITHUB_ACTIONS:-}" != true || "${COMPOSE_PROJECT_NAME:-}" != plogit-ci-* ]]; then
+if [[ "${GITHUB_ACTIONS:-}" != true || "${COMPOSE_PROJECT_NAME:-}" != research-ci-* ]]; then
     printf 'This drill requires the disposable CI Compose project.\n' >&2
     exit 1
 fi
-test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' plogit-backend)" = "$COMPOSE_PROJECT_NAME"
-test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' plogit-db)" = "$COMPOSE_PROJECT_NAME"
+test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' research-backend)" = "$COMPOSE_PROJECT_NAME"
+test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' research-db)" = "$COMPOSE_PROJECT_NAME"
 
 umask 077
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
 base=http://127.0.0.1:8080/api
 jar="$scratch/cookies"
-restored_db=plogit_restore_drill
+restored_db=research_restore_drill
 
 login() {
     curl -fsS --max-time 10 -c "$jar" "$base/health" > /dev/null
@@ -90,7 +90,7 @@ docker compose exec -T db pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > "$scr
 mkdir "$scratch/restored" "$scratch/missing"
 backend_image="$(docker compose images -q backend)"
 test -n "$backend_image"
-docker run --rm --network none --volumes-from plogit-backend:ro --entrypoint tar "$backend_image" \
+docker run --rm --network none --volumes-from research-backend:ro --entrypoint tar "$backend_image" \
     -C /data/attachments -cf - . > "$scratch/media.tar"
 (cd "$scratch" && sha256sum database.dump media.tar > SHA256SUMS && sha256sum -c SHA256SUMS)
 
@@ -128,9 +128,9 @@ manifest "$restored_db" > "$scratch/after-rollback.json"
 cmp "$scratch/restored.json" "$scratch/after-rollback.json"
 
 docker compose --profile app up --detach --wait --wait-timeout 120 backend
-test "$(docker inspect -f '{{.State.Health.Status}}' plogit-db)" = healthy
+test "$(docker inspect -f '{{.State.Health.Status}}' research-db)" = healthy
 curl -fsS --max-time 10 "$base/health" |
-    python3 -c 'import json,sys; result=json.load(sys.stdin); assert result["status"] == "UP" and result["app"] == "plogit"'
+    python3 -c 'import json,sys; result=json.load(sys.stdin); assert result["status"] == "UP" and result["app"] == "research"'
 prior_session_status="$(curl -sS --max-time 10 -b "$jar" -o /dev/null -w '%{http_code}' "$media_url")"
 test "$prior_session_status" = 403
 login

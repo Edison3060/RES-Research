@@ -1,19 +1,19 @@
-import io.muzoo.ssc.judgeit.ingest.LegacyPLogItParser;
-import io.muzoo.ssc.judgeit.policy.AccessPolicy.Principal;
-import io.muzoo.ssc.judgeit.policy.AccessPolicy.Role;
-import io.muzoo.ssc.judgeit.repository.ImportRepository;
-import io.muzoo.ssc.judgeit.repository.ImportRepository.TrustedScope;
-import io.muzoo.ssc.judgeit.security.SessionMutationGate;
-import io.muzoo.ssc.judgeit.security.SessionRegistry;
-import io.muzoo.ssc.judgeit.security.TenantGuard;
-import io.muzoo.ssc.judgeit.service.ImportAuditService;
-import io.muzoo.ssc.judgeit.web.EvidenceController;
-import io.muzoo.ssc.judgeit.web.ImportController;
-import io.muzoo.ssc.judgeit.web.ImportController.ServerTarget;
-import io.muzoo.ssc.judgeit.web.exception.ApiErrorKind;
-import io.muzoo.ssc.judgeit.web.exception.ApiException;
-import io.muzoo.ssc.plogit.service.export.EngagementReportData;
-import io.muzoo.ssc.plogit.service.export.JsonReportStrategy;
+import io.muzoo.ssc.rescore.ingest.LegacyResearchParser;
+import io.muzoo.ssc.rescore.policy.AccessPolicy.Principal;
+import io.muzoo.ssc.rescore.policy.AccessPolicy.Role;
+import io.muzoo.ssc.rescore.repository.ImportRepository;
+import io.muzoo.ssc.rescore.repository.ImportRepository.TrustedScope;
+import io.muzoo.ssc.rescore.security.SessionMutationGate;
+import io.muzoo.ssc.rescore.security.SessionRegistry;
+import io.muzoo.ssc.rescore.security.TenantGuard;
+import io.muzoo.ssc.rescore.service.ImportAuditService;
+import io.muzoo.ssc.rescore.web.EvidenceController;
+import io.muzoo.ssc.rescore.web.ImportController;
+import io.muzoo.ssc.rescore.web.ImportController.ServerTarget;
+import io.muzoo.ssc.rescore.web.exception.ApiErrorKind;
+import io.muzoo.ssc.rescore.web.exception.ApiException;
+import io.muzoo.ssc.research.service.export.EngagementReportData;
+import io.muzoo.ssc.research.service.export.JsonReportStrategy;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.json.JsonMapper;
@@ -30,7 +30,7 @@ public class LegacyHandoffVerification {
     static final Instant EXPORTED = Instant.parse("2026-11-01T13:00:00Z");
     static final JsonMapper JSON = JsonMapper.builder().build();
     static final JsonReportStrategy PRODUCER = new JsonReportStrategy(JSON);
-    static final String SCHEMA = "judgeit_ci_00000000000000000000000000000023";
+    static final String SCHEMA = "rescore_ci_00000000000000000000000000000023";
 
     static byte[] export(List<String> targets, List<String> tags, String title, boolean duplicate) {
         var image = new EngagementReportData.ImageAttachment("sample.png", "image/png", new byte[] {1, 2, 3});
@@ -69,7 +69,7 @@ public class LegacyHandoffVerification {
         UUID actor = UUID.randomUUID();
         principals.put(actor, new Principal(org, Role.AUDITOR, Set.of(client), Set.of(engagement)));
         String token = sessions.issue(new SessionRegistry.Identity(actor, org)).token();
-        return new Actor(new TrustedScope(org, client, engagement, "plogit-synthetic"), token, gate.csrfToken(token));
+        return new Actor(new TrustedScope(org, client, engagement, "research-synthetic"), token, gate.csrfToken(token));
     }
 
     static ImportAuditService.UploadReceipt upload(ImportController controller, Actor actor, byte[] file) {
@@ -110,7 +110,7 @@ public class LegacyHandoffVerification {
         dataSource.setURL("jdbc:postgresql://127.0.0.1:" + Integer.parseInt(args[0]) + "/postgres");
         dataSource.setUser("session23_fixture");
         try (var connection = dataSource.getConnection(); var s = connection.createStatement()) {
-            s.execute("CREATE SCHEMA judgeit_ci_00000000000000000000000000000023");
+            s.execute("CREATE SCHEMA rescore_ci_00000000000000000000000000000023");
             connection.setSchema(SCHEMA);
             for (int i = 2; i < args.length; i++) s.execute(Files.readString(Path.of(args[i])));
         }
@@ -125,7 +125,7 @@ public class LegacyHandoffVerification {
         var b = seed(db, sessions, gate, principals);
         var guard = new TenantGuard(sessions, principals::get);
         var repository = new ImportRepository(dataSource, SCHEMA);
-        var service = new ImportAuditService(new LegacyPLogItParser(), repository, clock);
+        var service = new ImportAuditService(new LegacyResearchParser(), repository, clock);
         var controller = new ImportController(guard, gate, service);
         var evidence = new EvidenceController(guard, repository);
         var emptyInput = counts(db);
@@ -189,7 +189,7 @@ public class LegacyHandoffVerification {
         var c = seed(db, sessions, gate, principals);
         var normalizedReceipt = upload(controller, c, normalizedUnset);
         require(normalizedReceipt.counts().newSourceLogs() == 1,
-                "normalized unset producer export failed JudgeIt import");
+                "normalized unset producer export failed Rescore import");
         System.out.println("EXPLICIT_TEST_SCHEMA_FINDING_LINK_RETAINS_DISTINCT_IDS");
     }
 }

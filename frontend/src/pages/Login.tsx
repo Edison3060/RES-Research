@@ -19,7 +19,7 @@ export default function Login() {
   const registrationMessage = (location.state as { registrationMessage?: string } | null)?.registrationMessage;
 
   useEffect(() => {
-    localStorage.setItem("plogit-theme", dark ? "dark" : "light");
+    localStorage.setItem("research-theme", dark ? "dark" : "light");
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
@@ -49,7 +49,7 @@ export default function Login() {
           <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg mb-4">
             <i className="fa-solid fa-shield-halved text-white text-2xl"></i>
           </div>
-          <h1 className="text-2xl font-bold text-text-strong">PLogIt</h1>
+          <h1 className="text-2xl font-bold text-text-strong">Research</h1>
           <p className="text-text-muted text-sm mt-1">
             Sign in to your pentest logging workspace
           </p>

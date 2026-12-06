@@ -241,13 +241,13 @@ async function engagement(browser) {
 
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.PLOGIT_CHROMIUM,
+    executablePath: process.env.RESEARCH_CHROMIUM,
     args: ["--no-sandbox"],
   });
   try {
     console.log("Chromium", browser.version(), "fixture", marker);
     const checks = { navigation, engagement, expiry };
-    const selected = process.env.PLOGIT_TEST_CASE;
+    const selected = process.env.RESEARCH_TEST_CASE;
     assert.ok(!selected || Object.hasOwn(checks, selected), "Unknown browser check");
     for (const [name, check] of Object.entries(checks)) {
       if (!selected || name === selected) await check(browser);

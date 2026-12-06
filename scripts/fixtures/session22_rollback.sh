@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "${GITHUB_ACTIONS:-}" != true || "${COMPOSE_PROJECT_NAME:-}" != plogit-ci-* ]]; then
+if [[ "${GITHUB_ACTIONS:-}" != true || "${COMPOSE_PROJECT_NAME:-}" != research-ci-* ]]; then
     printf 'Requires a disposable GitHub Actions Compose project.\n' >&2
     exit 1
 fi
@@ -10,10 +10,10 @@ checkpoint="$1"
 restored_db="$2"
 log_id="$3"
 attachment_id="$4"
-test "$restored_db" = plogit_restore_drill
+test "$restored_db" = research_restore_drill
 project="$COMPOSE_PROJECT_NAME"
 for service in db backend frontend; do
-    test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "plogit-$service")" = "$project"
+    test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "research-$service")" = "$project"
 done
 
 require_recovery_checkpoint() {
@@ -44,7 +44,7 @@ check_denial() {
 }
 
 require_recovery_checkpoint "$checkpoint" compatible
-before="$(docker inspect -f '{{.Id}} {{.Image}} {{.State.Status}}' plogit-db plogit-backend plogit-frontend)"
+before="$(docker inspect -f '{{.Id}} {{.Image}} {{.State.Status}}' research-db research-backend research-frontend)"
 invalid="$checkpoint/invalid-rollback"
 mkdir "$invalid"
 cp "$checkpoint/SHA256SUMS" "$invalid/"
@@ -54,7 +54,7 @@ printf 'different attachment archive\n' > "$invalid/media.tar"
 check_denial "$invalid" compatible 'Rollback blocked: paired checkpoint did not verify.'
 check_denial "$checkpoint" destructive 'Rollback blocked: migration compatibility unapproved.'
 check_denial "$checkpoint" unknown 'Rollback blocked: migration compatibility unapproved.'
-test "$before" = "$(docker inspect -f '{{.Id}} {{.Image}} {{.State.Status}}' plogit-db plogit-backend plogit-frontend)"
+test "$before" = "$(docker inspect -f '{{.Id}} {{.Image}} {{.State.Status}}' research-db research-backend research-frontend)"
 require_recovery_checkpoint "$checkpoint" compatible
 
 docker volume create "$volume" > /dev/null
@@ -66,9 +66,9 @@ cleanup() {
 trap cleanup EXIT
 
 for service in backend frontend; do
-    current_id="$(docker inspect -f '{{.Image}}' "plogit-$service")"
+    current_id="$(docker inspect -f '{{.Image}}' "research-$service")"
     test "$current_id" = "$(docker image inspect -f '{{.Id}}' "${project}-$service")"
-    printf 'FROM %s\nLABEL org.plogit.fixture.release=previous\n' "${project}-$service" |
+    printf 'FROM %s\nLABEL org.research.fixture.release=previous\n' "${project}-$service" |
         docker build --tag "${project}-rollback-$service" - > /dev/null
     test "$current_id" != "$(docker image inspect -f '{{.Id}}' "${project}-rollback-$service")"
 done

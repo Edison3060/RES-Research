@@ -8,7 +8,7 @@ ASSESSED = {"DONE", "IN REVIEW", "BLOCKED"}
 RELEASE_EVIDENCE = (
     "production_proof",
     "contract_approval",
-    "judgeit_tests",
+    "rescore_tests",
 )
 
 
@@ -37,7 +37,7 @@ class HandoffVerification(unittest.TestCase):
         docs = Path(__file__).resolve().parents[1]
         register = register_statuses((docs / "STEP-REGISTER.md").read_text(encoding="utf-8"))
         handoff = (docs / "SESSION-24-RELEASE-HANDOFF.md").read_text(encoding="utf-8")
-        self.assertIn("work/plogit-phase-12", handoff)
+        self.assertIn("work/research-phase-12", handoff)
         for reference in ("STEP-LOG.md", "STEP-REGISTER.md", "SESSION-24-EVIDENCE.md",
                           "SESSION-22-EVIDENCE.md", "SESSION-23-EVIDENCE.md"):
             self.assertIn(f"]({reference}", handoff)

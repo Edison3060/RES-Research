@@ -16,8 +16,8 @@ from urllib.request import HTTPSHandler, ProxyHandler, build_opener
 
 
 CASE_ENV = {
-    "APP_DOMAIN": "plogit.example.test", "ACME_EMAIL": "fixture@example.test",
-    "POSTGRES_DB": "plogit", "POSTGRES_USER": "plogit",
+    "APP_DOMAIN": "research.example.test", "ACME_EMAIL": "fixture@example.test",
+    "POSTGRES_DB": "research", "POSTGRES_USER": "research",
     "POSTGRES_PASSWORD": "synthetic-local-only",
     "APP_CORS_ORIGINS": "http://localhost:5173", "SEED_USER_EMAIL": "fixture@example.test",
     "SEED_USER_PASSWORD": "synthetic-local-only", "SEED_USER_NAME": "Fixture",

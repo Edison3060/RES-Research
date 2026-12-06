@@ -280,13 +280,13 @@ async function exportJourney({ leader, author, path, logPath, racePath, title })
   try {
     for (let i = 0; i < 2; i += 1) {
       browsers.push(await chromium.launch({
-        executablePath: process.env.PLOGIT_CHROMIUM,
-        args: ["--no-sandbox", "--disable-dev-shm-usage", ...(process.env.PLOGIT_SINGLE_PROCESS ? ["--no-zygote", "--single-process"] : [])],
+        executablePath: process.env.RESEARCH_CHROMIUM,
+        args: ["--no-sandbox", "--disable-dev-shm-usage", ...(process.env.RESEARCH_SINGLE_PROCESS ? ["--no-zygote", "--single-process"] : [])],
       }));
     }
     console.log(`Chromium ${browsers[0].version()}`);
     const fixtureData = await logJourney(browsers);
-    if (process.env.PLOGIT_TEST_CASE !== "logs") await exportJourney(fixtureData);
+    if (process.env.RESEARCH_TEST_CASE !== "logs") await exportJourney(fixtureData);
   } finally {
     await Promise.all(browsers.map((browser) => browser.close()));
   }

@@ -1,4 +1,4 @@
-# PLogIt backend - multi-stage Docker build.
+# Research backend - multi-stage Docker build.
 # Stage 1: build the jar with Maven + JDK 21.
 # Stage 2: run it on a slim JRE.
 
@@ -17,8 +17,8 @@ RUN set -eu; \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libapt-pkg7.0)" ge '3.2.1ubuntu0.1'; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
-RUN useradd -r -u 1001 -g root plogit \
-    && install -d -m 0750 -o plogit -g root /data/attachments
+RUN useradd -r -u 1001 -g root research \
+    && install -d -m 0750 -o research -g root /data/attachments
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar /app/app.jar
 EXPOSE 8080
@@ -26,5 +26,5 @@ EXPOSE 8080
 # adding curl or other packages to the runtime image.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && IFS= read -r status <&3 && [[ \"$status\" == *' 200 '* ]]"]
-USER plogit
+USER research
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

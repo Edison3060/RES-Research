@@ -1,6 +1,6 @@
 spring:
   application:
-    name: plogit
+    name: research
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   jpa:
@@ -34,7 +34,7 @@ logging:
     org.hibernate.SQL: warn
     org.hibernate.type.descriptor.sql: warn
 
-plogit:
+research:
   auth:
     rate-limit:
       # In-process, per-client-IP budgets (login per minute, registration per 10 minutes).

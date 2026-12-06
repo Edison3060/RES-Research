@@ -1,5 +1,5 @@
 # ============================================================
-# PLogIt - local development stack.
+# Research - local development stack.
 #
 #   docker compose up -d db          # start ONLY Postgres (use this from day one)
 #   docker compose --profile app up --build   # full stack, once backend/ & frontend/
@@ -13,7 +13,7 @@
 services:
   db:
     image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
-    container_name: plogit-db
+    container_name: research-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -32,7 +32,7 @@ services:
   backend:
     profiles: ["app"]
     build: ./backend                 # needs backend/Dockerfile (Slice 1)
-    container_name: plogit-backend
+    container_name: research-backend
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
@@ -56,7 +56,7 @@ services:
   frontend:
     profiles: ["app"]
     build: ./frontend                # needs frontend/Dockerfile (Slice 2)
-    container_name: plogit-frontend
+    container_name: research-frontend
     restart: unless-stopped
     depends_on:
       backend:

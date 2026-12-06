@@ -1,5 +1,5 @@
--- PLogIt - V1 initial schema.
--- Tables mirror the JPA entities in io.muzoo.ssc.plogit.domain.
+-- Research - V1 initial schema.
+-- Tables mirror the JPA entities in io.muzoo.ssc.research.domain.
 -- Run by Flyway on application startup.
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

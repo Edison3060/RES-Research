@@ -1,4 +1,4 @@
-const THEME_STORAGE_KEY = "plogit-theme";
+const THEME_STORAGE_KEY = "research-theme";
 
 export type Theme = "light" | "dark";
 

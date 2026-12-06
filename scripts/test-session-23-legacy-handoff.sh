@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# != 3 ]]; then
-    echo 'Usage: bash scripts/test-session-23-legacy-handoff.sh JUDGEIT_CHECKOUT JAR_DIR POSTGRES_BIN' >&2
+    echo 'Usage: bash scripts/test-session-23-legacy-handoff.sh RESCORE_CHECKOUT JAR_DIR POSTGRES_BIN' >&2
     exit 2
 fi
 
@@ -11,7 +11,7 @@ judge=$(cd "$1" && pwd)
 jars=$(cd "$2" && pwd)
 pg=$(cd "$3" && pwd)
 port=55423
-work=$(mktemp -d "${TMPDIR:-/tmp}/plogit-handoff.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/research-handoff.XXXXXXXX")
 running=false
 cleanup() {
     if "$running"; then
@@ -26,18 +26,18 @@ migrations=()
 while read -r expected path; do
     file="$judge/$path"
     if [[ $(git hash-object "$file") != "$expected" ]]; then
-        echo "JudgeIt snapshot mismatch: $path" >&2
+        echo "Rescore snapshot mismatch: $path" >&2
         exit 1
     fi
     case "$path" in
         *.java) judge_sources+=("$file");;
         *.sql) migrations+=("$file");;
     esac
-done < "$root/scripts/session-23/judgeit-snapshot.txt"
+done < "$root/scripts/session-23/rescore-snapshot.txt"
 
 classpath=$(printf ':%s' "$jars"/*.jar)
 classpath=${classpath#:}
-producer="$root/backend/src/main/java/io/muzoo/ssc/plogit"
+producer="$root/backend/src/main/java/io/muzoo/ssc/research"
 mkdir "$work/classes"
 java com.sun.tools.javac.Main -source 21 -target 21 -cp "$classpath" -d "$work/classes" \
     "${judge_sources[@]}" "$producer"/service/export/{EngagementReportData,JsonReportStrategy,ReportOutput,ReportStrategy}.java \

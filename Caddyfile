@@ -1,4 +1,4 @@
-# PLogIt HTTPS reverse proxy.
+# Research HTTPS reverse proxy.
 {
   email {$ACME_EMAIL}
 }

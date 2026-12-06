@@ -1,4 +1,4 @@
-# PLogIt recovery and incident verification
+# Research recovery and incident verification
 
 [The CI recovery drill](../../scripts/ci-recovery-drill.sh) creates synthetic data in a disposable Compose project. Its output is evidence for that environment. A production restore requires authorization and an approved recovery plan.
 

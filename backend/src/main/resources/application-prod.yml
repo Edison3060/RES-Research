@@ -16,7 +16,7 @@ spring:
   jpa:
     show-sql: false
 
-plogit:
+research:
   cookies:
     secure: true
   storage:

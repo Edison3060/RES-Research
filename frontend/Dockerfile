@@ -1,4 +1,4 @@
-# PLogIt frontend - multi-stage build.
+# Research frontend - multi-stage build.
 # Stage 1: build static assets with Node.
 # Stage 2: serve them with nginx.
 

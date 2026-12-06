@@ -17,7 +17,7 @@ describe("theme management", () => {
   });
 
   it("restores the saved dark theme on startup", () => {
-    localStorage.setItem("plogit-theme", "dark");
+    localStorage.setItem("research-theme", "dark");
 
     initializeTheme();
 
@@ -27,11 +27,11 @@ describe("theme management", () => {
 
   it("toggles DOM class and persistence together", () => {
     setTheme("dark");
-    expect(localStorage.getItem("plogit-theme")).toBe("dark");
+    expect(localStorage.getItem("research-theme")).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
 
     setTheme("light");
-    expect(localStorage.getItem("plogit-theme")).toBe("light");
+    expect(localStorage.getItem("research-theme")).toBe("light");
     expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

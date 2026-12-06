@@ -1,34 +1,34 @@
-# PLogIt
+# Research
 
 A web application for penetration testers to log engagement activity in a structured, reviewable, auditable way. It captures *what was done* and *what was found*, with evidence, and exports a verified evidence pack for downstream triage and reporting.
 
-PLogIt is stage 1 of a four-application security operations suite:
+Research is stage 1 of the **RES Suite**, a four-application security operations suite:
 
 ```mermaid
 flowchart LR
-    A["1. PLogIt (Pentest Logging)\ncapture activity\n+ evidence pack"] -->|"JSON export"| B["2. JudgeIt (Audit & Triage)\nCVSS v4.0, findings,\nPDF reports"]
-    B -->|"judgeit-remediation/1"| C["3. PatchIt (Remediation)\nassets, tickets, SLAs,\nretest verification"]
-    C -->|"patchit-posture-export/0"| D["4. GaugeIt (Executive Posture)\nKPIs, compliance controls,\nboard briefs"]
+    A["1. Research (Pentest Logging)\ncapture activity\n+ evidence pack"] -->|"JSON export"| B["2. Rescore (Audit & Triage)\nCVSS v4.0, findings,\nPDF reports"]
+    B -->|"rescore-remediation/1"| C["3. Resolve (Remediation)\nassets, tickets, SLAs,\nretest verification"]
+    C -->|"resolve-posture-export/0"| D["4. Result (Executive Posture)\nKPIs, compliance controls,\nboard briefs"]
 ```
 
-- **Live suite**: [PLogIt](https://plogit.weilong.dev) | [JudgeIt](https://judgeit.weilong.dev) | [PatchIt](https://patchit.weilong.dev) | [GaugeIt](https://gaugeit.weilong.dev)
+- **Live suite**: [Research](https://research.weilong.dev) | [Rescore](https://rescore.weilong.dev) | [Resolve](https://resolve.weilong.dev) | [Result](https://result.weilong.dev)
 
-The pentester stage is PLogIt's job. Severity rating, CVSS scoring, CVE/CWE mapping, and client-facing reporting belong downstream in **JudgeIt**. The rule is *capture everything, judge nothing*: a log is raw activity, and judgment is someone else's job.
+The pentester stage is Research's job. Severity rating, CVSS scoring, CVE/CWE mapping, and client-facing reporting belong downstream in **Rescore**. The rule is *capture everything, judge nothing*: a log is raw activity, and judgment is someone else's job.
 
-Most teams track pentest activity in a notebook or a shared document. PLogIt replaces that with a multi-user system that keeps an audit trail, enforces who is allowed to approve what, versions every edit, and exports a structured evidence pack that JudgeIt ingests directly without manual retyping.
+Most teams track pentest activity in a notebook or a shared document. Research replaces that with a multi-user system that keeps an audit trail, enforces who is allowed to approve what, versions every edit, and exports a structured evidence pack that Rescore ingests directly without manual retyping.
 
 <p align="center">
-  <img src=".github/assets/login.png" width="900" alt="PLogIt sign-in page with email authentication and light/dark theme toggle" />
+  <img src=".github/assets/login.png" width="900" alt="Research sign-in page with email authentication and light/dark theme toggle" />
 </p>
 
 ## What it does
 
-PLogIt has two roles, and what you can do depends on yours. Both roles are per-engagement, so a user's role in one engagement says nothing about their role in another.
+Research has two roles, and what you can do depends on yours. Both roles are per-engagement, so a user's role in one engagement says nothing about their role in another.
 
 Every signed-in user lands on a dashboard of their engagements, each shown as a card with its role badge, status, and due date. From there they open an engagement or join a new one with a short code. Anyone can create an engagement and become its leader, members join via a join code, and a pentester can work in multiple engagements across different leaders.
 
 <p align="center">
-  <img src=".github/assets/dashboard.png" width="900" alt="PLogIt dashboard showing active security engagements with leader role and status badges" />
+  <img src=".github/assets/dashboard.png" width="900" alt="Research dashboard showing active security engagements with leader role and status badges" />
 </p>
 
 A member creates activity logs and edits their own while they are still drafts. Each log carries an activity type, a target, the tool used, an outcome, free-form tags, a markdown description and result, an optional syntax-highlighted code block, and image evidence. Once a log is submitted, the member can no longer edit it. A leader reviews submitted logs from a dedicated queue, approves or rejects them, and every rejection requires a comment.
@@ -77,11 +77,11 @@ Image attachments are validated by magic bytes via **Apache Tika** (PNG, JPEG, G
   <img src=".github/assets/log-markdown.png" width="900" alt="Log detail page showing rendered markdown, syntax-highlighted command snippet, and outcome badges" />
 </p>
 
-## Export and handoff to JudgeIt
+## Export and handoff to Rescore
 
 A leader exports an engagement in three formats via a format-keyed Strategy and Factory:
 
-- **JSON**: machine-readable evidence bundle containing raw markdown, metadata, and engagement context, built for direct upload into [JudgeIt](https://judgeit.weilong.dev).
+- **JSON**: machine-readable evidence bundle containing raw markdown, metadata, and engagement context, built for direct upload into [Rescore](https://rescore.weilong.dev).
 - **PDF**: auditor-facing evidence pack rendered with OpenHTMLtoPDF using the same sanitized HTML pipeline as the web UI.
 - **CSV**: RFC 4180 tabular export for spreadsheet review.
 
@@ -93,7 +93,7 @@ Export is a state-changing `POST` action: every approved log included in the pac
 
 ## Architecture
 
-PLogIt is split into a standalone React and Vite SPA (`frontend/`) and a standalone Spring Boot REST API (`backend/`) communicating over same-origin HTTP/JSON.
+Research is split into a standalone React and Vite SPA (`frontend/`) and a standalone Spring Boot REST API (`backend/`) communicating over same-origin HTTP/JSON.
 
 ```mermaid
 flowchart TD
@@ -148,13 +148,13 @@ An opt-in Caddy `tls` Compose profile provides automatic Let's Encrypt HTTPS, HS
 
 ```dotenv
 APP_ENABLE_TLS=true
-APP_DOMAIN=plogit.example.com
+APP_DOMAIN=research.example.com
 ACME_EMAIL=admin@example.com
 ```
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app --profile tls up -d --build
-APP_DOMAIN=plogit.example.com sh scripts/verify-https.sh
+APP_DOMAIN=research.example.com sh scripts/verify-https.sh
 ```
 
 If an existing host reverse proxy already terminates TLS, keep `APP_ENABLE_TLS=false` and forward `/api/*` to loopback backend port `8090` and all other paths to frontend port `8081`.
