@@ -373,20 +373,3 @@ jobs:
             else
               docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d --build
             fi
-            SUDO=""
-            if [ "$(id -u)" -ne 0 ]; then SUDO="sudo -n"; fi
-            for d in research rescore resolve result; do
-              $SUDO certbot certonly --nginx --non-interactive --agree-tos --keep-until-expiring -d "${d}.weilong.dev"
-            done
-            for pair in "plogit:research" "judgeit:rescore" "patchit:resolve" "gaugeit:result"; do
-              old="${pair%%:*}"
-              new="${pair##*:}"
-              if [ -f "/etc/nginx/sites-available/${old}" ]; then
-                $SUDO cp "/etc/nginx/sites-available/${old}" "/etc/nginx/sites-available/${new}"
-                $SUDO sed -i "s/${old}\.weilong\.dev/${new}.weilong.dev/g" "/etc/nginx/sites-available/${new}"
-                $SUDO ln -sf "/etc/nginx/sites-available/${new}" "/etc/nginx/sites-enabled/${new}"
-                $SUDO rm -f "/etc/nginx/sites-enabled/${old}"
-              fi
-            done
-            $SUDO nginx -t
-            $SUDO systemctl reload nginx
