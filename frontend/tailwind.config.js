@@ -7,6 +7,7 @@ export default {
       colors: {
         bg: {
           DEFAULT: "var(--bg-app)",
+          app: "var(--bg-app)",
           canvas: "var(--bg-canvas)",
           card: "var(--bg-card)",
           inset: "var(--bg-inset)",
@@ -14,6 +15,7 @@ export default {
         },
         text: {
           DEFAULT: "var(--text-body)",
+          body: "var(--text-body)",
           strong: "var(--text-strong)",
           muted: "var(--text-muted)",
           faint: "var(--text-faint)",
@@ -21,6 +23,7 @@ export default {
         },
         border: {
           DEFAULT: "var(--border-default)",
+          default: "var(--border-default)",
           subtle: "var(--border-subtle)",
           strong: "var(--border-strong)",
         },

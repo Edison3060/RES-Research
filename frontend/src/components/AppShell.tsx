@@ -5,10 +5,10 @@ import { useEngagements } from "../hooks/useEngagements";
 import { getSavedTheme, setTheme, type Theme } from "../lib/theme";
 
 const SUITE_APPS = [
-  { name: "Research", href: null, icon: "fa-shield-halved", current: true },
-  { name: "Rescore", href: "https://rescore.weilong.dev", icon: "fa-scale-balanced", current: false },
-  { name: "Resolve", href: "https://resolve.weilong.dev", icon: "fa-wrench", current: false },
-  { name: "Result", href: "https://result.weilong.dev", icon: "fa-gauge-high", current: false },
+  { name: "Research", href: null, current: true },
+  { name: "Rescore", href: "https://rescore.weilong.dev", current: false },
+  { name: "Resolve", href: "https://resolve.weilong.dev", current: false },
+  { name: "Result", href: "https://result.weilong.dev", current: false },
 ] as const;
 
 interface AppShellProps {
@@ -80,22 +80,20 @@ export default function AppShell({ children }: AppShellProps) {
   })();
 
   const globalNavItems = [
-    { label: "Dashboard", icon: "fa-gauge-high", path: "/", active: location.pathname === "/" },
-    { label: "Engagements", icon: "fa-folder-tree", path: "/engagements", active: location.pathname === "/engagements" },
-    { label: "Settings", icon: "fa-gear", path: "/settings", active: location.pathname === "/settings" },
+    { label: "Dashboard", path: "/", active: location.pathname === "/" },
+    { label: "Engagements", path: "/engagements", active: location.pathname === "/engagements" },
+    { label: "Settings", path: "/settings", active: location.pathname === "/settings" },
   ];
 
-  const engagementNavItems: { label: string; icon: string; path: string; active: boolean }[] = [];
+  const engagementNavItems: { label: string; path: string; active: boolean }[] = [];
   if (currentEngagement) {
     engagementNavItems.push({
       label: currentEngagement.name,
-      icon: "fa-folder",
       path: `/engagements/${currentEngagement.id}`,
       active: location.pathname === `/engagements/${currentEngagement.id}`,
     });
     engagementNavItems.push({
       label: "Activity Logs",
-      icon: "fa-list-check",
       path: `/engagements/${currentEngagement.id}/logs`,
       active: location.pathname.includes("/logs"),
     });
@@ -126,12 +124,14 @@ export default function AppShell({ children }: AppShellProps) {
           <button
             ref={sidebarHome}
             onClick={() => navigateFromSidebar("/")}
-            className="flex items-center gap-3 px-1 py-1.5 rounded hover:bg-white/5 transition-colors min-w-0"
+            className="flex items-center gap-3 px-1 py-1.5 rounded-lg hover:bg-white/5 transition-colors min-w-0"
           >
-            <i className="fa-solid fa-shield-halved text-primary text-xl shrink-0"></i>
+            <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+            </div>
             <div className="text-left min-w-0">
-              <div className="font-semibold text-lg leading-none truncate">Research</div>
-              <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5 truncate">
+              <div className="font-semibold text-base leading-none tracking-tight text-white truncate">Research</div>
+              <div className="text-[10px] text-white/55 uppercase tracking-wider mt-1 truncate">
                 Pentest Logging
               </div>
             </div>
@@ -139,11 +139,15 @@ export default function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            className="w-8 h-8 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0 transition-colors"
           >
-            <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"} text-sm`}></i>
+            {theme === "dark" ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            )}
           </button>
         </div>
 
@@ -156,13 +160,12 @@ export default function AppShell({ children }: AppShellProps) {
               key={item.path}
               onClick={() => navigateFromSidebar(item.path)}
               aria-current={item.active ? "page" : undefined}
-              className={`flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors ${
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 item.active
-                  ? "bg-primary text-white font-medium"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <i className={`fa-solid ${item.icon} w-4 text-center`}></i>
               <span className="truncate">{item.label}</span>
             </button>
           ))}
@@ -177,69 +180,63 @@ export default function AppShell({ children }: AppShellProps) {
                   key={item.path}
                   onClick={() => navigateFromSidebar(item.path)}
                   aria-current={item.active ? "page" : undefined}
-                  className={`flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     item.active
-                      ? "bg-primary text-white font-medium"
-                      : "text-white/70 hover:bg-white/10 hover:text-white"
+                      ? "bg-primary text-white shadow-sm"
+                      : "text-white/75 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <i className={`fa-solid ${item.icon} w-4 text-center`}></i>
                   <span className="truncate">{item.label}</span>
                 </button>
               ))}
             </>
           )}
-
-          <p className="px-3 text-[10px] uppercase tracking-wider text-white/40 mt-4 mb-1">
-            RES Suite
-          </p>
-          {SUITE_APPS.map((app) =>
-            app.current ? (
-              <div
-                key={app.name}
-                aria-current="true"
-                className="flex items-center justify-between px-3 py-2 rounded text-sm bg-white/10 text-white font-medium"
-              >
-                <span className="flex items-center gap-3 truncate">
-                  <i className={`fa-solid ${app.icon} w-4 text-center text-primary`}></i>
-                  <span className="truncate">{app.name}</span>
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-white/50">Current</span>
-              </div>
-            ) : (
-              <a
-                key={app.name}
-                href={app.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between px-3 py-2 rounded text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors"
-              >
-                <span className="flex items-center gap-3 truncate">
-                  <i className={`fa-solid ${app.icon} w-4 text-center`}></i>
-                  <span className="truncate">{app.name}</span>
-                </span>
-                <i className="fa-solid fa-arrow-up-right-from-square text-[10px] text-white/40"></i>
-              </a>
-            )
-          )}
         </nav>
 
-        <div className="px-3 py-4 border-t border-white/10 flex flex-col gap-1">
+        <div className="px-3 py-3 border-t border-white/10">
+          <p className="px-1 text-[10px] uppercase tracking-wider text-white/40 mb-2">
+            RES Suite
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SUITE_APPS.map((app) =>
+              app.current ? (
+                <span
+                  key={app.name}
+                  aria-current="true"
+                  className="px-2.5 py-1.5 rounded-lg text-xs text-center bg-primary/20 text-white border border-primary/40 font-semibold truncate"
+                >
+                  {app.name}
+                </span>
+              ) : (
+                <a
+                  key={app.name}
+                  href={app.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs text-center text-white/70 hover:text-white hover:bg-white/10 border border-white/10 transition-colors truncate"
+                >
+                  {app.name}
+                </a>
+              )
+            )}
+          </div>
+        </div>
 
+        <div className="px-3 py-4 border-t border-white/10 flex flex-col gap-1">
           {user && (
             <>
-              <div className="flex items-center gap-3 px-3 py-2 rounded text-sm text-white/70">
+              <div className="flex items-center gap-3 px-3 py-2 rounded-lg">
                 <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-xs font-semibold shrink-0">
                   {(user.displayName || "?").charAt(0).toUpperCase()}
                 </div>
-                <span className="truncate">{user.displayName}</span>
+                <span className="text-sm text-white/90 truncate">{user.displayName}</span>
               </div>
               <button
                 onClick={handleLogout}
                 disabled={logout.isPending}
-                className="flex items-center gap-3 px-3 py-2 rounded text-sm text-white/70 hover:bg-danger hover:text-white transition-colors w-full disabled:opacity-50"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-white/75 hover:bg-danger hover:text-white transition-colors w-full disabled:opacity-50"
               >
-                <i className="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
                 <span>Sign out</span>
               </button>
             </>
@@ -248,7 +245,7 @@ export default function AppShell({ children }: AppShellProps) {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 bg-bg-canvas border-b border-border-subtle h-16 flex items-center px-4 md:px-6 justify-between">
+        <header className="sticky top-0 z-20 bg-bg-canvas border-b border-border-subtle h-16 px-4 md:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               ref={mobileToggle}
