@@ -136,7 +136,7 @@ export default function EngagementsPage() {
               aria-label="Join code"
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value)}
-              placeholder="Enter join code (e.g. PL0G-XXXXXX)"
+              placeholder="Enter join code (e.g. RES-XXXXXX)"
               className={`${inputClass} pl-3 font-mono text-sm w-full`}
             />
           </div>

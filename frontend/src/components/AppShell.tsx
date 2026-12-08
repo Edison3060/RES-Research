@@ -2,6 +2,14 @@ import { ReactNode, useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCurrentUser, useLogout } from "../hooks/useAuth";
 import { useEngagements } from "../hooks/useEngagements";
+import { getSavedTheme, setTheme, type Theme } from "../lib/theme";
+
+const SUITE_APPS = [
+  { name: "Research", href: null, icon: "fa-shield-halved", current: true },
+  { name: "Rescore", href: "https://rescore.weilong.dev", icon: "fa-scale-balanced", current: false },
+  { name: "Resolve", href: "https://resolve.weilong.dev", icon: "fa-wrench", current: false },
+  { name: "Result", href: "https://result.weilong.dev", icon: "fa-gauge-high", current: false },
+] as const;
 
 interface AppShellProps {
   children: ReactNode;
@@ -26,9 +34,16 @@ export default function AppShell({ children }: AppShellProps) {
   const location = useLocation();
   const { data: engagements } = useEngagements();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setThemeState] = useState<Theme>(() => getSavedTheme());
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const sidebarHome = useRef<HTMLButtonElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -107,19 +122,30 @@ export default function AppShell({ children }: AppShellProps) {
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full md:visible md:translate-x-0"
         }`}
       >
-        <button
-          ref={sidebarHome}
-          onClick={() => navigateFromSidebar("/")}
-          className="flex items-center gap-3 px-5 h-16 border-b border-white/10 hover:bg-white/5 transition-colors"
-        >
-          <i className="fa-solid fa-shield-halved text-primary text-xl"></i>
-          <div className="text-left">
-            <div className="font-semibold text-lg leading-none">Research</div>
-            <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-              Pentest Logging
+        <div className="flex items-center justify-between px-4 h-16 border-b border-white/10 gap-2">
+          <button
+            ref={sidebarHome}
+            onClick={() => navigateFromSidebar("/")}
+            className="flex items-center gap-3 px-1 py-1.5 rounded hover:bg-white/5 transition-colors min-w-0"
+          >
+            <i className="fa-solid fa-shield-halved text-primary text-xl shrink-0"></i>
+            <div className="text-left min-w-0">
+              <div className="font-semibold text-lg leading-none truncate">Research</div>
+              <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5 truncate">
+                Pentest Logging
+              </div>
             </div>
-          </div>
-        </button>
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+          >
+            <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"} text-sm`}></i>
+          </button>
+        </div>
 
         <nav className="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
           <p className="px-3 text-[10px] uppercase tracking-wider text-white/40 mb-1">
@@ -162,6 +188,39 @@ export default function AppShell({ children }: AppShellProps) {
                 </button>
               ))}
             </>
+          )}
+
+          <p className="px-3 text-[10px] uppercase tracking-wider text-white/40 mt-4 mb-1">
+            RES Suite
+          </p>
+          {SUITE_APPS.map((app) =>
+            app.current ? (
+              <div
+                key={app.name}
+                aria-current="true"
+                className="flex items-center justify-between px-3 py-2 rounded text-sm bg-white/10 text-white font-medium"
+              >
+                <span className="flex items-center gap-3 truncate">
+                  <i className={`fa-solid ${app.icon} w-4 text-center text-primary`}></i>
+                  <span className="truncate">{app.name}</span>
+                </span>
+                <span className="text-[10px] uppercase tracking-wider text-white/50">Current</span>
+              </div>
+            ) : (
+              <a
+                key={app.name}
+                href={app.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between px-3 py-2 rounded text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <span className="flex items-center gap-3 truncate">
+                  <i className={`fa-solid ${app.icon} w-4 text-center`}></i>
+                  <span className="truncate">{app.name}</span>
+                </span>
+                <i className="fa-solid fa-arrow-up-right-from-square text-[10px] text-white/40"></i>
+              </a>
+            )
           )}
         </nav>
 

@@ -99,7 +99,7 @@ export default function Dashboard() {
           </div>
           <h3 className="text-lg font-bold text-text-strong mb-1">No engagements yet</h3>
           <p className="text-text-muted text-sm max-w-sm mx-auto">
-            Create one above or join an existing engagement with a code.
+            Create or join an engagement on the Engagements page.
           </p>
         </div>
       )}

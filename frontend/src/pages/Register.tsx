@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useRegister } from "../hooks/useAuth";
+import { getSavedTheme, setTheme, type Theme } from "../lib/theme";
 
 const inputClass =
   "bg-bg-canvas border border-border-default rounded-lg pl-10 pr-3 py-2.5 w-full text-text-strong focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors";
@@ -11,17 +12,16 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
-  const [dark, setDark] = useState(
-    document.documentElement.classList.contains("dark")
-  );
+  const [theme, setThemeState] = useState<Theme>(() => getSavedTheme());
 
   const register = useRegister();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    localStorage.setItem("research-theme", dark ? "dark" : "light");
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,20 +48,22 @@ export default function Register() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-bg-app p-4 relative">
       <button
-        onClick={() => setDark(!dark)}
+        type="button"
+        onClick={toggleTheme}
         className="absolute top-4 right-4 w-10 h-10 rounded-full bg-bg-card border border-border-default flex items-center justify-center text-text-muted hover:text-text-strong hover:bg-bg-inset transition-colors"
-        title={dark ? "Switch to light" : "Switch to dark"}
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       >
-        <i className={`fa-solid ${dark ? "fa-sun" : "fa-moon"}`}></i>
+        <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"}`}></i>
       </button>
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-6">
           <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg mb-4">
             <i className="fa-solid fa-user-plus text-white text-2xl"></i>
           </div>
-          <h1 className="text-2xl font-bold text-text-strong">Create account</h1>
+          <h1 className="text-2xl font-bold text-text-strong">Create your Research account</h1>
           <p className="text-text-muted text-sm mt-1">
-            Register for a Research workspace
+            Set up your pentest logging workspace.
           </p>
         </div>
 
@@ -143,7 +145,7 @@ export default function Register() {
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-user-plus"></i> Register
+                  <i className="fa-solid fa-user-plus"></i> Create account
                 </>
               )}
             </button>
@@ -151,7 +153,7 @@ export default function Register() {
         </div>
 
         <p className="text-text-muted text-sm mt-6 text-center">
-          Have an account?{" "}
+          Already have an account?{" "}
           <Link to="/login" className="text-primary font-medium hover:underline">
             Sign in
           </Link>

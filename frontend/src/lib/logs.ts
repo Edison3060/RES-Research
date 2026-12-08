@@ -82,14 +82,14 @@ export const REVIEW_STATES = ["DRAFT", "SUBMITTED", "APPROVED", "EXPORTED"];
 export function formatActivityType(type: string): string {
   return type
     .split("_")
-    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .map((w) => (w === "OSINT" ? "OSINT" : w.charAt(0) + w.slice(1).toLowerCase()))
     .join(" ");
 }
 
 export function formatEnum(value: string): string {
   return value
     .split("_")
-    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .map((w) => (w === "OSINT" ? "OSINT" : w.charAt(0) + w.slice(1).toLowerCase()))
     .join(" ");
 }
 
