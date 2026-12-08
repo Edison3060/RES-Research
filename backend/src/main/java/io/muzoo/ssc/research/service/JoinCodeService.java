@@ -19,7 +19,7 @@ public class JoinCodeService {
 
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 6;
-    private static final String CODE_PREFIX = "PL0G-";
+    private static final String CODE_PREFIX = "RES-";
 
     private final JoinCodeRepository joinCodeRepository;
     private final EngagementRepository engagementRepository;

@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -15,7 +15,7 @@
     <artifactId>research</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>research</name>
-    <description>Research - PenTest Logging It</description>
+    <description>Research - Pentest Engagement Logging</description>
 
     <properties>
         <java.version>21</java.version>

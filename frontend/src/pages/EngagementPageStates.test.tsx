@@ -43,7 +43,7 @@ describe("engagement list and join feedback", () => {
     renderPage(<EngagementsPage />);
 
     await screen.findByText("No engagements yet");
-    fireEvent.change(screen.getByLabelText("Join code"), { target: { value: "PL0G-AAAAAA" } });
+    fireEvent.change(screen.getByLabelText("Join code"), { target: { value: "RES-AAAAAA" } });
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
 
     expect((await screen.findByText("Invalid join code")).closest('[role="alert"]')).toBeInTheDocument();

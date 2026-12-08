@@ -214,7 +214,7 @@ async function engagement(browser) {
   assert.equal(await heading(outsider.page, name).count(), 0);
   assert.equal(await button(outsider.page, "Team").count(), 0);
   await outsider.page.goto("/engagements", { waitUntil: "domcontentloaded" });
-  await outsider.page.getByPlaceholder(/Enter join code/).fill("PL0G-AAAAAA");
+  await outsider.page.getByPlaceholder(/Enter join code/).fill("RES-AAAAAA");
   const rejected = outsider.page.waitForResponse(requestMatch("/join", "POST"));
   await button(outsider.page, "Join").click();
   await status(await rejected, 400);
