@@ -340,31 +340,6 @@ jobs:
           envs: DEPLOY_SHA
           script: |
             set -eu
-            if [ ! -d ~/research/Repo ] && [ -d ~/plogit/Repo ]; then
-              mkdir -p ~/backups
-              (
-                cd ~/plogit/Repo
-                set -a
-                [ -f .env ] && . ./.env
-                set +a
-                docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
-                  pg_dump -U "${POSTGRES_USER:-plogit}" "${POSTGRES_DB:-plogit}" \
-                  > ~/backups/plogit-pre-cutover.sql 2>/dev/null || true
-                docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app down -v || true
-              )
-              mv ~/plogit ~/research
-              git -C ~/research/Repo remote set-url origin https://github.com/Edison3060/RES-Research.git
-              if [ -f ~/research/Repo/.env ]; then
-                sed -i -E \
-                  -e 's/^POSTGRES_DB=.*/POSTGRES_DB=research/' \
-                  -e 's/^POSTGRES_USER=.*/POSTGRES_USER=research/' \
-                  -e 's|^(SPRING_DATASOURCE_URL=.*)/[^/]+$|\1/research|' \
-                  -e 's/^SPRING_DATASOURCE_USERNAME=.*/SPRING_DATASOURCE_USERNAME=research/' \
-                  -e 's|plogit\.weilong\.dev|research.weilong.dev|g' \
-                  -e 's|@plogit\.local|@research.local|g' \
-                  ~/research/Repo/.env
-              fi
-            fi
             cd ~/research/Repo
             git fetch --no-tags origin main
             git checkout --detach "$DEPLOY_SHA"
