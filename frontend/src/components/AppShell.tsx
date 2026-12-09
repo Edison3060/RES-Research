@@ -1,4 +1,4 @@
-import { ReactNode, useState, useEffect, useRef } from "react";
+import { ReactNode, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCurrentUser, useLogout } from "../hooks/useAuth";
 import { useEngagements } from "../hooks/useEngagements";
@@ -39,6 +39,12 @@ export default function AppShell({ children }: AppShellProps) {
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const sidebarHome = useRef<HTMLButtonElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -100,6 +106,21 @@ export default function AppShell({ children }: AppShellProps) {
     });
   }
 
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const nav = navRef.current;
+      const activeEl = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (activeEl && activeEl.offsetHeight > 0) {
+        setIndicator({ top: activeEl.offsetTop, height: activeEl.offsetHeight, visible: true });
+      } else {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      }
+    };
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [location.pathname, currentEngagement?.id, mobileOpen]);
+
   return (
     <div className="min-h-screen flex bg-bg-app">
       {mobileOpen && (
@@ -148,8 +169,20 @@ export default function AppShell({ children }: AppShellProps) {
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
-          <p className="px-3 text-[10px] uppercase tracking-wider text-white/40 mb-1">
+        <nav ref={navRef} className="relative flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+          {indicator.visible && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 right-3 top-0 rounded-lg bg-primary shadow-sm"
+              style={{
+                height: `${indicator.height}px`,
+                transform: `translateY(${indicator.top}px)`,
+                transition:
+                  "transform 200ms cubic-bezier(0.2, 0, 0, 1), height 200ms cubic-bezier(0.2, 0, 0, 1)",
+              }}
+            />
+          )}
+          <p className="relative z-10 px-3 text-[10px] uppercase tracking-wider text-white/40 mb-1">
             Menu
           </p>
           {globalNavItems.map((item) => (
@@ -157,9 +190,11 @@ export default function AppShell({ children }: AppShellProps) {
               key={item.path}
               onClick={() => navigateFromSidebar(item.path)}
               aria-current={item.active ? "page" : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`relative z-10 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 item.active
-                  ? "bg-primary text-white shadow-sm"
+                  ? indicator.visible
+                    ? "text-white"
+                    : "bg-primary text-white shadow-sm"
                   : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
@@ -169,7 +204,7 @@ export default function AppShell({ children }: AppShellProps) {
 
           {engagementNavItems.length > 0 && (
             <>
-              <p className="px-3 text-[10px] uppercase tracking-wider text-white/40 mt-4 mb-1">
+              <p className="relative z-10 px-3 text-[10px] uppercase tracking-wider text-white/40 mt-4 mb-1">
                 Current Engagement
               </p>
               {engagementNavItems.map((item) => (
@@ -177,9 +212,11 @@ export default function AppShell({ children }: AppShellProps) {
                   key={item.path}
                   onClick={() => navigateFromSidebar(item.path)}
                   aria-current={item.active ? "page" : undefined}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`relative z-10 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     item.active
-                      ? "bg-primary text-white shadow-sm"
+                      ? indicator.visible
+                        ? "text-white"
+                        : "bg-primary text-white shadow-sm"
                       : "text-white/75 hover:bg-white/10 hover:text-white"
                   }`}
                 >
