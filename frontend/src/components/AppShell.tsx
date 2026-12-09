@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useCurrentUser, useLogout } from "../hooks/useAuth";
 import { useEngagements } from "../hooks/useEngagements";
 import { getSavedTheme, setTheme, type Theme } from "../lib/theme";
+import ThemeIcon from "./ThemeIcon";
 
 const SUITE_APPS = [
   { name: "Research", href: null, current: true },
@@ -143,11 +144,7 @@ export default function AppShell({ children }: AppShellProps) {
             title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
             className="w-8 h-8 rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0 transition-colors"
           >
-            {theme === "dark" ? (
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-            ) : (
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
-            )}
+            <ThemeIcon theme={theme} />
           </button>
         </div>
 
