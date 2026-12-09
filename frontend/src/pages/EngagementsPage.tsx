@@ -5,6 +5,7 @@ import {
   useCreateEngagement,
   useJoinEngagement,
 } from "../hooks/useEngagements";
+import AnimatedNumber from "../components/AnimatedNumber";
 
 const inputClass =
   "bg-bg-canvas border border-border-default rounded-lg px-3 py-2.5 text-text-strong focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors";
@@ -80,49 +81,58 @@ export default function EngagementsPage() {
         </button>
       </div>
 
-      {showCreate && (
-        <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-6 mb-6">
-          <form onSubmit={handleCreate} className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-text-strong flex items-center gap-2">
-              <i className="fa-solid fa-folder-plus text-primary"></i>
-              Create New Engagement
-            </h2>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-text-strong">Engagement name</span>
-              <input
-                type="text"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                required
-                maxLength={255}
-                placeholder="e.g. Acme Corp Q3 Pentest"
-                className={inputClass}
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-text-strong">Scope & description</span>
-              <textarea
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-                required
-                placeholder="Define the scope, objectives, and target systems..."
-                className={`${inputClass} min-h-[100px] resize-y`}
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={createEng.isPending}
-              className="bg-primary text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-primary-hover disabled:opacity-50 flex items-center gap-2 self-start"
-            >
-              {createEng.isPending ? (
-                <><i className="fa-solid fa-circle-notch fa-spin"></i> Creating...</>
-              ) : (
-                <><i className="fa-solid fa-check"></i> Create Engagement</>
-              )}
-            </button>
-          </form>
+      <div
+        className={`res-expand ${showCreate ? "mb-6" : ""}`}
+        data-open={showCreate ? "true" : "false"}
+        aria-hidden={!showCreate}
+      >
+        <div>
+          <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-6">
+            <form onSubmit={handleCreate} className="flex flex-col gap-4">
+              <h2 className="text-lg font-semibold text-text-strong flex items-center gap-2">
+                <i className="fa-solid fa-folder-plus text-primary"></i>
+                Create New Engagement
+              </h2>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium text-text-strong">Engagement name</span>
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  required
+                  maxLength={255}
+                  tabIndex={showCreate ? undefined : -1}
+                  placeholder="e.g. Acme Corp Q3 Pentest"
+                  className={inputClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium text-text-strong">Scope & description</span>
+                <textarea
+                  value={newDesc}
+                  onChange={(e) => setNewDesc(e.target.value)}
+                  required
+                  tabIndex={showCreate ? undefined : -1}
+                  placeholder="Define the scope, objectives, and target systems..."
+                  className={`${inputClass} min-h-[100px] resize-y`}
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={createEng.isPending || !showCreate}
+                tabIndex={showCreate ? undefined : -1}
+                className="bg-primary text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-primary-hover disabled:opacity-50 flex items-center gap-2 self-start"
+              >
+                {createEng.isPending ? (
+                  <><i className="fa-solid fa-circle-notch fa-spin"></i> Creating...</>
+                ) : (
+                  <><i className="fa-solid fa-check"></i> Create Engagement</>
+                )}
+              </button>
+            </form>
+          </div>
         </div>
-      )}
+      </div>
 
       <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-4 mb-6">
         <form onSubmit={handleJoin} className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
@@ -176,7 +186,9 @@ export default function EngagementsPage() {
           <i className="fa-solid fa-folder text-text-muted"></i>
           All Engagements
           {!isError && engagements && engagements.length > 0 && (
-            <span className="text-text-muted text-sm font-normal">({engagements.length})</span>
+            <span className="text-text-muted text-sm font-normal">
+              (<AnimatedNumber value={engagements.length} />)
+            </span>
           )}
         </h2>
       </div>

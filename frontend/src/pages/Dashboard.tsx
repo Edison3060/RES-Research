@@ -1,11 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "../hooks/useAuth";
 import { useEngagements } from "../hooks/useEngagements";
+import AnimatedNumber from "../components/AnimatedNumber";
 
 export default function Dashboard() {
   const { data: user } = useCurrentUser();
   const { data: engagements, isLoading, isError } = useEngagements();
   const navigate = useNavigate();
+
+  const totalCount = engagements?.length ?? 0;
+  const activeCount = engagements?.filter((e) => e.status === "ACTIVE").length ?? 0;
+  const leadingCount = engagements?.filter((e) => e.role === "LEADER").length ?? 0;
 
   return (
     <div className="max-w-7xl mx-auto p-6 md:p-8">
@@ -27,12 +32,43 @@ export default function Dashboard() {
         </button>
       </div>
 
+      {!isLoading && !isError && engagements && engagements.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-4">
+            <div className="text-xs font-medium uppercase tracking-wider text-text-muted">
+              Total Engagements
+            </div>
+            <div className="text-2xl font-bold text-text-strong mt-1">
+              <AnimatedNumber value={totalCount} />
+            </div>
+          </div>
+          <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-4">
+            <div className="text-xs font-medium uppercase tracking-wider text-text-muted">
+              Active
+            </div>
+            <div className="text-2xl font-bold text-success mt-1">
+              <AnimatedNumber value={activeCount} />
+            </div>
+          </div>
+          <div className="bg-bg-card border border-border-default rounded-xl shadow-sm p-4">
+            <div className="text-xs font-medium uppercase tracking-wider text-text-muted">
+              Leading
+            </div>
+            <div className="text-2xl font-bold text-primary mt-1">
+              <AnimatedNumber value={leadingCount} />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-text-strong flex items-center gap-2">
           <i className="fa-solid fa-folder text-text-muted"></i>
           Active Engagements
           {!isError && engagements && engagements.length > 0 && (
-            <span className="text-text-muted text-sm font-normal">({engagements.length})</span>
+            <span className="text-text-muted text-sm font-normal">
+              (<AnimatedNumber value={engagements.length} />)
+            </span>
           )}
         </h2>
       </div>
